@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#102f2b">
 <meta name="description" content="দপ্তরী — পূর্ণাঙ্গ মাদ্রাসা অফিস ব্যবস্থাপনা">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="icon" href="./nahda-logo.jpg" type="image/jpeg">
 <link rel="stylesheet" href="./style.css">
-<title>দপ্তরী | মাদ্রাসা ব্যবস্থাপনা</title>
+<meta name="theme-color" content="#103c34"><title>আন নাহদা মাদ্রাসা | Madrasa Management</title>
 </head>
 <body>
 <header class="top">
-  <button class="brand" id="homeBtn"><span class="brandmark" id="brandmark">দ</span><span><b id="brandName">দপ্তরী</b><small id="schoolName">মাদ্রাসা অফিস ম্যানেজমেন্ট</small></span></button>
-  <div class="topright"><span class="connection"><i></i><span id="connectionText">লোকাল ডেটাবেজ</span></span><button class="topbtn" id="backupTop" title="ব্যাকআপ">⇧</button><button class="topbtn hamburger" id="menuBtn">☰</button></div>
+  <button class="brand" id="homeBtn"><span class="brandmark" id="brandmark"><img id="brandLogo" alt="প্রতিষ্ঠানের লোগো" hidden><span id="brandLetter">ن</span></span><span><b id="brandName">আন নাহদা মাদ্রাসা</b><small id="schoolName">An Nahda Global Model Madrasa</small></span></button>
+  <div class="topright"><span class="connection"><i></i><span id="connectionText">লোকাল ডেটাবেজ</span></span><select id="languageSelect" class="lang-select" aria-label="Language"><option value="bn">বাংলা</option><option value="en">English</option></select><button class="topbtn" id="backupTop" title="ব্যাকআপ">⇧</button><button class="topbtn hamburger" id="menuBtn">☰</button></div>
 </header>
 <div class="shell">
 <aside class="sidebar" id="sidebar">
@@ -26,10 +26,10 @@
 </aside>
 <main id="main">
 <section class="view active" id="dashboard">
-  <div class="welcome"><div><div class="kicker">MADRASAH MANAGEMENT SYSTEM</div><h1>অফিস ড্যাশবোর্ড</h1><p>প্রতিষ্ঠানের সামগ্রিক চিত্র, এক নজরে।</p></div><div class="datebox"><b id="todayDate">—</b><small>আজকের তারিখ</small></div></div>
+  <div class="dashhero"><div class="hero-copy"><div class="kicker">DAFTARI · OFFICE INTELLIGENCE</div><h1 id="dashSchool">অফিস ড্যাশবোর্ড</h1><p>প্রতিষ্ঠানের দৈনন্দিন কার্যক্রম, হিসাব ও অগ্রগতি—এক জায়গায়।</p><div class="hero-meta"><span>● লোকাল ডেটাবেজ</span><span id="todayDate">—</span></div></div><div class="hero-emblem"><img id="heroLogo" src="./nahda-logo.jpg" alt="An Nahda Madrasa logo"></div></div>
   <div class="statgrid" id="stats"></div>
   <div class="dashgrid">
-    <article class="card"><div class="cardhead"><h2>দ্রুত কাজ</h2><small>QUICK ACCESS</small></div><div class="quickgrid" id="quick"></div></article>
+    <article class="card quick-card"><div class="cardhead"><h2>দ্রুত কাজ</h2><small>QUICK ACCESS</small></div><div class="quickgrid" id="quick"></div></article>
     <article class="card"><div class="cardhead"><h2>অফিসের সারসংক্ষেপ</h2><small>OVERVIEW</small></div><div id="overview"></div></article>
   </div>
   <div class="dashgrid">
@@ -56,7 +56,7 @@
 <section class="view" id="customize">
  <div class="pagehead"><div><div class="kicker">PERSONALIZATION</div><h1>সেটিংস ও কাস্টমাইজেশন</h1><p>প্রতিষ্ঠানের পরিচয় এবং প্রয়োজনমতো ব্যবস্থাপনা সাজান।</p></div></div>
  <div class="settingsgrid">
-  <article class="card"><h2>প্রতিষ্ঠানের পরিচিতি</h2><label>প্রতিষ্ঠানের নাম<input id="cfgSchool" placeholder="মাদ্রাসার নাম"></label><label>অ্যাপের নাম<input id="cfgApp" value="দপ্তরী"></label><label>লোগোর অক্ষর<input id="cfgLogo" maxlength="3" value="দ"></label><label>প্রধান রং<input id="cfgColor" type="color" value="#102f2b"></label><button class="btn primary" id="saveIdentity">পরিবর্তন সংরক্ষণ</button></article>
+  <article class="card"><h2>প্রতিষ্ঠানের পরিচিতি</h2><label>প্রতিষ্ঠানের নাম<input id="cfgSchool" placeholder="মাদ্রাসার নাম"></label><label>অ্যাপের নাম<input id="cfgApp" value="আন নাহদা মাদ্রাসা"></label><label>লোগোর অক্ষর<input id="cfgLogo" maxlength="3" value="দ"></label><label>লোগো ছবি (PNG/JPG/SVG)<input id="cfgLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label><div class="logo-preview"><img id="cfgLogoPreview" src="./nahda-logo.jpg" alt="লোগো প্রিভিউ"><span>লোগো প্রিভিউ</span></div><label>প্রধান রং<input id="cfgColor" type="color" value="#102f2b"></label><label>সহায়ক রং<input id="cfgAccent" type="color" value="#c9a45c"></label><button class="btn primary" id="saveIdentity">পরিবর্তন সংরক্ষণ</button></article>
   <article class="card"><h2>শ্রেণি/জামাত</h2><p class="help">এক লাইনে একটি করে শ্রেণির নাম লিখুন।</p><textarea id="cfgClasses" rows="10"></textarea><button class="btn primary" id="saveClasses">শ্রেণি সংরক্ষণ</button></article>
   <article class="card"><h2>নিজস্ব তথ্যের ঘর</h2><p class="help">যে মডিউলে নতুন তথ্য রাখতে চান, সেটি নির্বাচন করুন।</p><label>মডিউল<select id="customMod"></select></label><label>ফিল্ডের নাম<input id="customName" placeholder="যেমন: জন্মনিবন্ধন নম্বর"></label><label>তথ্যের ধরন<select id="customType"><option value="text">লেখা</option><option value="number">সংখ্যা</option><option value="date">তারিখ</option><option value="textarea">বিস্তারিত লেখা</option></select></label><button class="btn primary" id="addCustom">＋ ফিল্ড যোগ করুন</button><div id="customList" class="taglist"></div></article>
   <article class="card"><h2>প্রতিষ্ঠানের কাঠামো</h2><label>শিক্ষাবর্ষ<input id="cfgYear" placeholder="২০২৬"></label><label>মুদ্রা<select id="cfgCurrency"><option value="৳">বাংলাদেশি টাকা (৳)</option></select></label><label>ডিফল্ট শিক্ষার্থীর অবস্থা<select id="cfgStudentStatus"><option>অধ্যয়নরত</option><option>সাময়িক বিরতি</option><option>স্থানান্তরিত</option><option>প্রাক্তন</option></select></label><button class="btn primary" id="saveStructure">সংরক্ষণ</button></article>

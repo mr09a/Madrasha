@@ -1,5 +1,5 @@
 /* DAFTARI v1.0.0 — local-first madrasah management */
-const APP_VERSION='1.0.0', DB_NAME='daftari_local_v1', DB_VERSION=1;
+const APP_VERSION='1.2.0', DB_NAME='daftari_local_v1', DB_VERSION=1;
 const modules=[
 {id:'students',name:'শিক্ষার্থী',icon:'🎓',desc:'শিক্ষার্থী ভর্তি, পরিচিতি, অভিভাবক ও একাডেমিক তথ্য',fields:[['studentId','আইডি','text'],['name','শিক্ষার্থীর নাম','text'],['className','শ্রেণি/জামাত','class'],['section','শাখা','text'],['roll','রোল','text'],['father','পিতার নাম','text'],['mother','মাতার নাম','text'],['guardianPhone','অভিভাবকের মোবাইল','tel'],['dob','জন্মতারিখ','date'],['admissionDate','ভর্তির তারিখ','date'],['address','ঠিকানা','textarea'],['status','অবস্থা','studentStatus']]},
 {id:'admissions',name:'ভর্তি আবেদন',icon:'📝',desc:'নতুন ভর্তি, আবেদন যাচাই ও প্রয়োজনীয় কাগজপত্র ট্র্যাকিং',fields:[['applicant','আবেদনকারীর নাম','text'],['className','ভর্তিচ্ছু শ্রেণি','class'],['guardian','অভিভাবকের নাম','text'],['phone','মোবাইল','tel'],['applicationDate','আবেদনের তারিখ','date'],['birthCert','জন্মনিবন্ধন','doc'],['photo','ছবি','doc'],['previousCert','পূর্ববর্তী সনদ','doc'],['transferCert','ছাড়পত্র','doc'],['status','আবেদনের অবস্থা','applicationStatus'],['note','মন্তব্য','textarea']]},
@@ -22,10 +22,21 @@ const $=id=>document.getElementById(id);
 const today=()=>new Date().toISOString().slice(0,10);
 function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=()=>{let d=r.result;for(let s of ['records','settings'])if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id',autoIncrement:true})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 function all(s){return new Promise((res,rej)=>{let r=db.transaction(s).objectStore(s).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-function put(s,v){return new Promise((res,rej)=>{let r=db.transaction(s,'readwrite').objectStore(s).put(v);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function put(s,v){return new Promise((res,rej)=>{let tx=db.transaction(s,'readwrite'),r=tx.objectStore(s).put(v),out;r.onsuccess=()=>out=r.result;tx.oncomplete=()=>res(out);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error('ডেটাবেজ সংরক্ষণ ব্যর্থ'))})}
 function del(s,id){return new Promise((res,rej)=>{let r=db.transaction(s,'readwrite').objectStore(s).delete(Number(id));r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
 async function setting(k,d){let a=await all('settings'),x=a.find(v=>v.key===k);return x?x.value:d}
-async function saveSetting(k,v){let a=await all('settings'),x=a.find(v=>v.key===k);return put('settings',{id:x?.id,key:k,value:v})}
+async function saveSetting(k,v){
+ let rows=await all('settings'),matches=rows.filter(item=>item.key===k);
+ await new Promise((resolve,reject)=>{
+   let tx=db.transaction('settings','readwrite'),store=tx.objectStore('settings');
+   matches.slice(1).forEach(item=>store.delete(item.id));
+   store.put({id:matches[0]?.id,key:k,value:v});
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('ডেটাবেজ সংরক্ষণ ব্যর্থ'));
+ });
+ let check=await setting(k,undefined);
+ if(JSON.stringify(check)!==JSON.stringify(v))throw new Error('সেটিংস সংরক্ষণ যাচাই ব্যর্থ');
+ return true;
+}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2500)}
 function money(n){return (Number(n)||0).toLocaleString('bn-BD')+' ৳'}
@@ -69,15 +80,53 @@ async function renderReports(){let r=await all('records'),by=id=>r.filter(x=>x.m
  let docs=ad.reduce((a,x)=>a+['birthCert','photo','previousCert','transferCert'].filter(k=>x.data[k]==='বাকি'||!x.data[k]).length,0);$('docReport').innerHTML=`<div class="minirow"><span>মোট ভর্তি আবেদন</span><b>${ad.length}</b></div><div class="minirow"><span>বাকি কাগজের আইটেম</span><b>${docs}</b></div><div class="minirow"><span>ভর্তি সম্পন্ন</span><b>${ad.filter(x=>x.data.status==='ভর্তি সম্পন্ন').length}</b></div>`;
  $('attendanceReport').innerHTML=['উপস্থিত','অনুপস্থিত','ছুটি','দেরি'].map(k=>`<div class="minirow"><span>${k}</span><b>${att.filter(x=>x.data.attendanceStatus===k).length}</b></div>`).join('');
 }
-async function applySettings(){let school=await setting('school','আন নাহদা গ্লোবাল মডেল মাদ্রাসা'),app=await setting('app','দপ্তরী'),logo=await setting('logo','দ'),color=await setting('color','#102f2b');document.documentElement.style.setProperty('--brand',color);$('brandName').textContent=app;$('schoolName').textContent=school;$('brandmark').textContent=logo;$('cfgSchool').value=school;$('cfgApp').value=app;$('cfgLogo').value=logo;$('cfgColor').value=color;$('cfgClasses').value=classes.join('\n');$('customMod').innerHTML=modules.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');$('cfgYear').value=await setting('year','২০২৬');renderCustomList()}
-$('saveIdentity').onclick=async()=>{await saveSetting('school',$('cfgSchool').value);await saveSetting('app',$('cfgApp').value);await saveSetting('logo',$('cfgLogo').value);await saveSetting('color',$('cfgColor').value);await applySettings();toast('প্রতিষ্ঠানের পরিচিতি সংরক্ষিত')};
+
+// Bilingual interface: selected language is stored in the same local database.
+const EN_TRANSLATIONS={"প্রধান মেনু": "Main Menu", "সিস্টেম": "System", "রিপোর্ট ও প্রিন্ট": "Reports & Print", "সেটিংস ও কাস্টমাইজ": "Settings & Customization", "ব্যাকআপ ও ক্লাউড": "Backup & Cloud", "অফিস ড্যাশবোর্ড": "Office Dashboard", "প্রতিষ্ঠানের দৈনন্দিন কার্যক্রম, হিসাব ও অগ্রগতি—এক জায়গায়।": "Daily operations, accounts and institutional progress in one place.", "দ্রুত কাজ": "Quick Actions", "অফিসের সারসংক্ষেপ": "Office Overview", "ভর্তি ও কাগজপত্র": "Admissions & Documents", "সাম্প্রতিক রেকর্ড": "Recent Records", "নতুন রেকর্ড": "New Record", "সব শ্রেণি": "All Classes", "প্রিন্ট": "Print", "কোনো রেকর্ড পাওয়া যায়নি। নতুন রেকর্ড যোগ করুন।": "No records found. Add a new record.", "পরিচালক ও চেয়ারম্যানের জন্য প্রতিষ্ঠানের সার্বিক চিত্র।": "Institution-wide overview for the director and chairman.", "শ্রেণিভিত্তিক শিক্ষার্থী": "Students by Class", "আর্থিক সারসংক্ষেপ": "Financial Summary", "ভর্তি কাগজপত্রের অবস্থা": "Admission Document Status", "উপস্থিতির সারসংক্ষেপ": "Attendance Summary", "সেটিংস ও কাস্টমাইজেশন": "Settings & Customization", "প্রতিষ্ঠানের পরিচয় এবং প্রয়োজনমতো ব্যবস্থাপনা সাজান।": "Customize the institution identity and management settings.", "প্রতিষ্ঠানের পরিচিতি": "Institution Identity", "প্রতিষ্ঠানের নাম": "Institution Name", "অ্যাপের নাম": "App Name", "লোগোর অক্ষর": "Logo Initial", "লোগো ছবি (PNG/JPG/SVG)": "Logo Image (PNG/JPG/SVG)", "লোগো প্রিভিউ": "Logo Preview", "প্রধান রং": "Primary Color", "সহায়ক রং": "Accent Color", "পরিবর্তন সংরক্ষণ": "Save Changes", "শ্রেণি/জামাত": "Class / Grade", "এক লাইনে একটি করে শ্রেণির নাম লিখুন।": "Enter one class name per line.", "শ্রেণি সংরক্ষণ": "Save Classes", "নিজস্ব তথ্যের ঘর": "Custom Fields", "যে মডিউলে নতুন তথ্য রাখতে চান, সেটি নির্বাচন করুন।": "Select the module where you want to add a field.", "মডিউল": "Module", "ফিল্ডের নাম": "Field Name", "তথ্যের ধরন": "Field Type", "লেখা": "Text", "সংখ্যা": "Number", "তারিখ": "Date", "বিস্তারিত লেখা": "Long Text", "＋ ফিল্ড যোগ করুন": "＋ Add Field", "প্রতিষ্ঠানের কাঠামো": "Institution Structure", "শিক্ষাবর্ষ": "Academic Year", "মুদ্রা": "Currency", "বাংলাদেশি টাকা (৳)": "Bangladeshi Taka (৳)", "ডিফল্ট শিক্ষার্থীর অবস্থা": "Default Student Status", "অধ্যয়নরত": "Studying", "সাময়িক বিরতি": "Temporarily Paused", "স্থানান্তরিত": "Transferred", "প্রাক্তন": "Alumni", "সংরক্ষণ": "Save", "লোকাল ডেটাবেজ": "Local Database", "লোকাল ডেটাবেজ · অনলাইন": "Local Database · Online", "লোকাল ডেটাবেজ · অফলাইন": "Local Database · Offline", "ফোনে ব্যাকআপ": "Local Backup", "সব রেকর্ড ও সেটিংস একটি JSON ফাইলে ডাউনলোড হবে।": "All records and settings will be downloaded in a JSON file.", "সম্পূর্ণ ব্যাকআপ ডাউনলোড": "Download Full Backup", "ব্যাকআপ ফিরিয়ে আনুন": "Restore Backup", "আগের দপ্তরী ব্যাকআপ ফাইল নির্বাচন করুন। বর্তমান ডেটা প্রতিস্থাপিত হবে।": "Select a previous backup file. Current data will be replaced.", "পুনরুদ্ধার করুন": "Restore", "ঐচ্ছিক ক্লাউড ব্যাকআপ": "Optional Cloud Backup", "লোকাল তথ্য অক্ষত রেখে অনলাইন ব্যাকআপ নিন।": "Create online backups while keeping local data intact.", "কনফিগারেশন সংরক্ষণ": "Save Configuration", "অ্যাকাউন্ট ইমেইল": "Account Email", "পাসওয়ার্ড": "Password", "লগইন": "Log In", "লগআউট": "Log Out", "ক্লাউড এখনো সংযুক্ত নয়।": "Cloud is not connected yet.", "ডেটার সারাংশ": "Data Summary", "গুরুত্বপূর্ণ কথা": "Important", "নিয়মিত ফোনে ব্যাকআপ ডাউনলোড করুন।": "Download a backup to your phone regularly.", "অ্যাপ আপডেটের জন্য আনইনস্টল করতে হবে না।": "You do not need to uninstall the app to update it.", "বাতিল": "Cancel", "সংরক্ষণ করুন": "Save", "শিক্ষার্থী": "Students", "ভর্তি আবেদন": "Admission Applications", "শিক্ষক-কর্মচারী": "Teachers & Staff", "উপস্থিতি": "Attendance", "ফি ও বেতন আদায়": "Fees & Tuition Collection", "আয়-ব্যয়": "Income & Expenses", "বেতন প্রদান": "Payroll", "পরীক্ষা ও ফলাফল": "Exams & Results", "নোটিশ ও ছুটি": "Notices & Holidays", "মালামাল ও সম্পদ": "Inventory & Assets", "অফিস নথি": "Office Documents", "রুটিন ও দায়িত্ব": "Routine & Duties", "অভিভাবক": "Guardians", "লাইব্রেরি": "Library", "পরিবহন": "Transport", "নাম": "Name", "শাখা": "Section", "রোল": "Roll", "পিতার নাম": "Father's Name", "মাতার নাম": "Mother's Name", "মোবাইল": "Mobile", "জন্মতারিখ": "Date of Birth", "ভর্তির তারিখ": "Admission Date", "ঠিকানা": "Address", "অবস্থা": "Status", "বিবরণ": "Description", "পরিমাণ (৳)": "Amount (৳)", "মন্তব্য": "Notes", "বিষয়": "Subject", "সময়/পিরিয়ড": "Time / Period", "দায়িত্বপ্রাপ্ত": "Assigned To", "কক্ষ": "Room"};
+function translateTextNode(node, lang){
+  if(lang!=='en') return;
+  const raw=node.nodeValue;
+  const key=raw.trim();
+  if(EN_TRANSLATIONS[key]) node.nodeValue=raw.replace(key,EN_TRANSLATIONS[key]);
+}
+function translateSubtree(root,lang){
+  if(lang!=='en') return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let n; while((n=walker.nextNode())) translateTextNode(n,lang);
+  if(root.querySelectorAll) root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
+    for(const attr of ['placeholder','title','aria-label']){
+      const v=el.getAttribute(attr); if(v&&EN_TRANSLATIONS[v.trim()]) el.setAttribute(attr,v.replace(v.trim(),EN_TRANSLATIONS[v.trim()]));
+    }
+  });
+}
+let languageObserver;
+function applyLanguage(lang){
+  document.documentElement.lang=lang;
+  translateSubtree(document.body,lang);
+  if(languageObserver) languageObserver.disconnect();
+  languageObserver=new MutationObserver(records=>{
+    if(lang!=='en') return;
+    records.forEach(rec=>{
+      rec.addedNodes.forEach(node=>{
+        if(node.nodeType===Node.TEXT_NODE) translateTextNode(node,lang);
+        else if(node.nodeType===Node.ELEMENT_NODE) translateSubtree(node,lang);
+      });
+    });
+  });
+  languageObserver.observe(document.body,{childList:true,subtree:true});
+  const sel=document.getElementById('languageSelect'); if(sel) sel.value=lang;
+}
+
+async function applySettings(){let school=await setting('school','আন নাহদা গ্লোবাল মডেল মাদ্রাসা'),app=await setting('app','আন নাহদা মাদ্রাসা'),logo=await setting('logo','ن'),color=await setting('color','#103c34'),accent=await setting('accent','#c9a45c'),logoImage=await setting('logoImage','./nahda-logo.jpg');document.documentElement.style.setProperty('--brand',color);document.documentElement.style.setProperty('--gold',accent);document.documentElement.style.setProperty('--brand2',color);$('brandName').textContent=app;$('schoolName').textContent=school;$('dashSchool').textContent=school;$('brandLetter').textContent=logo;$('brandLetter').hidden=!!logoImage;$('brandLogo').hidden=!logoImage;if(logoImage)$('brandLogo').src=logoImage;$('heroLogo').src=logoImage||'./nahda-logo.jpg';$('cfgLogoPreview').src=logoImage||'./nahda-logo.jpg';$('cfgSchool').value=school;$('cfgApp').value=app;$('cfgLogo').value=logo;$('cfgColor').value=color;$('cfgAccent').value=accent;$('cfgClasses').value=classes.join('\n');$('customMod').innerHTML=modules.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');$('cfgYear').value=await setting('year','২০২৬');renderCustomList()}
+$('cfgLogoFile').onchange=async()=>{let file=$('cfgLogoFile').files[0];if(!file)return;if(file.size>1200000){toast('লোগো ১.২ MB-এর মধ্যে রাখুন');$('cfgLogoFile').value='';return}let reader=new FileReader();reader.onload=()=>{$('cfgLogoPreview').src=reader.result;$('cfgLogoPreview').dataset.pending=reader.result;toast('লোগো প্রিভিউ তৈরি হয়েছে; সংরক্ষণ চাপুন')};reader.readAsDataURL(file)};
+$('saveIdentity').onclick=async()=>{try{await saveSetting('school',$('cfgSchool').value.trim());await saveSetting('app',$('cfgApp').value.trim()||'দপ্তরী');await saveSetting('logo',$('cfgLogo').value.trim()||'দ');await saveSetting('color',$('cfgColor').value);await saveSetting('accent',$('cfgAccent').value);if($('cfgLogoPreview').dataset.pending)await saveSetting('logoImage',$('cfgLogoPreview').dataset.pending);await applySettings();toast('পরিচিতি সংরক্ষিত ও যাচাই হয়েছে');}catch(e){console.error(e);toast('সংরক্ষণ ব্যর্থ: '+e.message)}};
 $('saveClasses').onclick=async()=>{classes=$('cfgClasses').value.split('\n').map(x=>x.trim()).filter(Boolean);await saveSetting('classes',classes);toast('শ্রেণি তালিকা সংরক্ষিত')};
 $('saveStructure').onclick=async()=>{await saveSetting('year',$('cfgYear').value);toast('সেটিংস সংরক্ষিত')};
 $('addCustom').onclick=async()=>{let mod=$('customMod').value,name=$('customName').value.trim();if(!name)return toast('ফিল্ডের নাম লিখুন');let a=await setting('custom_'+mod,[]);a.push({key:'custom_'+Date.now(),name,type:$('customType').value});await saveSetting('custom_'+mod,a);$('customName').value='';renderCustomList();toast('কাস্টম ফিল্ড যোগ হয়েছে')};
 $('customMod').onchange=renderCustomList;
 async function renderCustomList(){if(!$('customMod').value)return;let a=await setting('custom_'+$('customMod').value,[]);$('customList').innerHTML=a.length?'আপনার ফিল্ড: '+a.map(x=>`<span class="tag">${esc(x.name)}</span>`).join(''):'এখনো কোনো কাস্টম ফিল্ড নেই।'}
 async function backupData(){return {app:'Daftari',version:APP_VERSION,createdAt:new Date().toISOString(),records:await all('records'),settings:await all('settings')}}
-$('localBackup').onclick=async()=>{let d=await backupData();download(JSON.stringify(d,null,2),'daftari-backup-'+today()+'.json','application/json');toast('সম্পূর্ণ ব্যাকআপ ডাউনলোড হয়েছে')};
+$('localBackup').onclick=async()=>{let d=await backupData();download(JSON.stringify(d,null,2),'an-nahda-madrasa-backup-'+today()+'.json','application/json');toast('সম্পূর্ণ ব্যাকআপ ডাউনলোড হয়েছে')};
 $('restoreBtn').onclick=async()=>{let f=$('restoreInput').files[0];if(!f)return toast('ব্যাকআপ ফাইল নির্বাচন করুন');if(!confirm('বর্তমান তথ্য প্রতিস্থাপিত হবে। এগোবেন?'))return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.records)||!Array.isArray(d.settings))throw 0;let t=db.transaction(['records','settings'],'readwrite'),rs=t.objectStore('records'),ss=t.objectStore('settings');rs.clear();ss.clear();d.records.forEach(x=>rs.put(x));d.settings.forEach(x=>ss.put(x));t.oncomplete=async()=>{await refreshClasses();await applySettings();await renderDashboard();toast('ব্যাকআপ পুনরুদ্ধার সম্পন্ন');view('dashboard')}}catch(e){toast('ব্যাকআপ ফাইলটি সঠিক নয়')}};
 async function renderBackupSummary(){let r=await all('records');$('backupStats').innerHTML=`<div class="minirow"><span>মোট রেকর্ড</span><b>${r.length}</b></div>`+modules.map(m=>`<div class="minirow"><span>${m.name}</span><b>${r.filter(x=>x.module===m.id).length}</b></div>`).join('');let c=await setting('cloud',{});$('sbUrl').value=c.url||'';$('sbKey').value=c.key||'';updateCloudStatus()}
 async function cloudConfig(){return setting('cloud',{})}
@@ -91,5 +140,16 @@ $('cloudUpload').onclick=async()=>{try{let s=await getSession();if(!s?.access_to
 $('cloudRestore').onclick=async()=>{try{let s=await getSession();if(!s?.access_token)throw Error('আগে ক্লাউডে লগইন করুন');if(!confirm('ক্লাউডের ব্যাকআপ দিয়ে এই ফোনের বর্তমান ডেটা প্রতিস্থাপিত হবে। এগোবেন?'))return;let d=await cloudRequest('/rest/v1/daftari_cloud_backups?select=backup&user_id=eq.'+encodeURIComponent(s.user.id));if(!d?.length||!d[0].backup)throw Error('কোনো ক্লাউড ব্যাকআপ পাওয়া যায়নি');let b=d[0].backup;if(!Array.isArray(b.records)||!Array.isArray(b.settings))throw Error('ব্যাকআপ ফরম্যাট সঠিক নয়');let t=db.transaction(['records','settings'],'readwrite'),rs=t.objectStore('records'),ss=t.objectStore('settings');rs.clear();ss.clear();b.records.forEach(x=>rs.put(x));b.settings.forEach(x=>ss.put(x));t.oncomplete=async()=>{await refreshClasses();await applySettings();await renderDashboard();toast('ক্লাউড ব্যাকআপ ফিরিয়ে আনা হয়েছে');view('dashboard')}}catch(e){toast('পুনরুদ্ধার হয়নি: '+e.message)}};
 $('backupTop').onclick=()=>{view('backup');renderBackupSummary()};$('homeBtn').onclick=()=>{view('dashboard');renderDashboard()};$('menuBtn').onclick=()=>$('sidebar').classList.toggle('open');
 window.addEventListener('online',()=>{$('connectionText').textContent='ইন্টারনেট সংযুক্ত'});window.addEventListener('offline',()=>{$('connectionText').textContent='অফলাইনেও চালু'});
-async function init(){db=await openDB();await refreshClasses();buildNav();await applySettings();$('todayDate').textContent=new Date().toLocaleDateString('bn-BD',{year:'numeric',month:'long',day:'numeric'});await renderDashboard();$('connectionText').textContent=navigator.onLine?'লোকাল ডেটাবেজ · অনলাইন':'লোকাল ডেটাবেজ · অফলাইন';if('serviceWorker'in navigator){let reg=await navigator.serviceWorker.register('./sw.js');reg.addEventListener('updatefound',()=>{let w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('নতুন সংস্করণ প্রস্তুত। অ্যাপ বন্ধ করে আবার খুলুন।')})});}}
+async function init(){db=await openDB();
+let savedApp=await setting('app','দপ্তরী');
+if(!savedApp||savedApp==='দপ্তরী') await saveSetting('app','আন নাহদা মাদ্রাসা');
+let savedLogo=await setting('logoImage','');
+if(!savedLogo) await saveSetting('logoImage','./nahda-logo.jpg');
+let savedInitial=await setting('logo','দ');
+if(!savedInitial||savedInitial==='দ') await saveSetting('logo','ن');
+await refreshClasses();buildNav();await applySettings();
+let currentLang=await setting('language','bn');applyLanguage(currentLang);
+$('languageSelect').value=currentLang;
+$('languageSelect').onchange=async()=>{let lang=$('languageSelect').value;await saveSetting('language',lang);location.reload()};
+$('todayDate').textContent=new Date().toLocaleDateString('bn-BD',{year:'numeric',month:'long',day:'numeric'});await renderDashboard();$('connectionText').textContent=navigator.onLine?'লোকাল ডেটাবেজ · অনলাইন':'লোকাল ডেটাবেজ · অফলাইন';if('serviceWorker'in navigator){let reg=await navigator.serviceWorker.register('./sw.js?v=1.1.0',{updateViaCache:'none'});reg.update().catch(()=>{});reg.addEventListener('updatefound',()=>{let w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('নতুন সংস্করণ প্রস্তুত। অ্যাপ বন্ধ করে আবার খুলুন।')})});}}
 init().catch(e=>{console.error(e);alert('দপ্তরী চালু হয়নি। Chrome-এর সর্বশেষ সংস্করণ ব্যবহার করুন।')});

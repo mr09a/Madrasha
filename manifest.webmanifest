@@ -1,12 +1,20 @@
 {
-  "name": "দপ্তরী — মাদ্রাসা অফিস ব্যবস্থাপনা",
-  "short_name": "দপ্তরী",
+  "name": "আন নাহদা মাদ্রাসা — An Nahda Madrasa",
+  "short_name": "আন নাহদা",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f3f7f5",
-  "theme_color": "#102f2b",
+  "background_color": "#f2f6f4",
+  "theme_color": "#103c34",
   "lang": "bn",
-  "description": "অফলাইন-প্রথম পূর্ণাঙ্গ মাদ্রাসা অফিস ব্যবস্থাপনা"
+  "description": "An Nahda Global Model Madrasa Management System",
+  "icons": [
+    {
+      "src": "./nahda-logo.jpg",
+      "sizes": "640x640",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
 }

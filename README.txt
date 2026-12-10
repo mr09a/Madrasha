@@ -1,13 +1,25 @@
-দপ্তরী v1.0 — Android-only offline-first starter
+AN NAHDA MADRASA — VERSION 1.2.0
+আন নাহদা মাদ্রাসা ব্যবস্থাপনা
 
-ফাইল:
-- index.html: মূল অ্যাপ
-- manifest.webmanifest: PWA পরিচিতি
-- service-worker.js: ইনস্টল/অফলাইন ক্যাশিং
+WHAT'S NEW
+- Official An Nahda Global Model Madrasa logo included.
+- App name changed to আন নাহদা মাদ্রাসা.
+- Bengali / English language selector added in the top bar.
+- Updated institutional identity and cache version.
+- Existing local IndexedDB database name retained to preserve previous records.
 
-গুরুত্বপূর্ণ:
-1) এই সংস্করণটি PWA starter; HTTPS static hosting থেকে প্রথমবার খুলে Chrome > ⋮ > Add to Home screen/Install app ব্যবহার করলে service worker offline shell cache করবে।
-2) কোনো Supabase/Cloudflare Worker/API/remote database নেই। শিক্ষার্থী ও অফিস ডেটা IndexedDB-তে ডিভাইসেই থাকে।
-3) সরাসরি Downloads থেকে file:// খুললে browser/ফাইল ম্যানেজারের আচরণভেদে স্থায়ী IndexedDB এবং PWA install সমর্থন ভিন্ন হতে পারে। নির্ভরযোগ্য ইনস্টল/অফলাইন ব্যবহারের জন্য static HTTPS hosting প্রয়োজন; hosting কেবল অ্যাপের ফাইল সরবরাহ করবে, ডেটা নয়।
-4) এটি প্রথম কার্যকর প্রোটোটাইপ। উৎপাদন ব্যবহারের আগে ব্যাকআপ/রিস্টোর পরীক্ষা করুন। এই সংস্করণে ফাইল-সংযুক্তি, বেতন স্লিপ, প্রিন্ট লেআউট, পিন লক, এনক্রিপ্টেড ব্যাকআপ এবং আরও উন্নত রিপোর্ট পরবর্তী ধাপ।
-5) JSON backup-এ সব ডেটা plaintext; ফাইলটি ব্যক্তিগতভাবে সংরক্ষণ করুন।
+UPDATE INSTRUCTIONS
+1. Back up your current data from the app before updating.
+2. Extract this ZIP on your Android phone.
+3. Open your existing GitHub repository.
+4. Choose Add file > Upload files.
+5. Select all files from this extracted folder and upload to the repository root.
+6. Commit changes. Replace files with the same names.
+7. Open https://mr09a.github.io/Madrasha/ and refresh; close and reopen the installed app if needed.
+
+IMPORTANT
+- Do not delete browser data or uninstall the old app during update.
+- This is a Progressive Web App (PWA), not a native Android APK.
+- This build has not been end-to-end tested on the user's device or cloud account.
+- Download a JSON backup before updating. The app retains the same local database name.
+- The language selector translates the supported interface labels; some user-entered content and less common dynamic messages may remain in the original language.
