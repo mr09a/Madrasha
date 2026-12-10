@@ -1,0 +1,6 @@
+{
+  "name": "আন নাহদা মাদ্রাসা ম্যানেজমেন্ট সিস্টেম",
+  "description": "আন নাহদা গ্লোবাল মডেল মাদ্রাসার সম্পূর্ণ অনলাইন শিক্ষার্থী, শিক্ষক, পরীক্ষা, নম্বর, ফলাফল ও প্রমোশন ব্যবস্থাপনা সিস্টেম।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
