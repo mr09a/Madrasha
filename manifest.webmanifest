@@ -1,0 +1,12 @@
+{
+  "name": "দপ্তরী — মাদ্রাসা অফিস ব্যবস্থাপনা",
+  "short_name": "দপ্তরী",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f7f5",
+  "theme_color": "#102f2b",
+  "lang": "bn",
+  "description": "অফলাইন-প্রথম পূর্ণাঙ্গ মাদ্রাসা অফিস ব্যবস্থাপনা"
+}

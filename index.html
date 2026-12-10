@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102f2b">
+<meta name="description" content="দপ্তরী — পূর্ণাঙ্গ মাদ্রাসা অফিস ব্যবস্থাপনা">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<title>দপ্তরী | মাদ্রাসা ব্যবস্থাপনা</title>
+</head>
+<body>
+<header class="top">
+  <button class="brand" id="homeBtn"><span class="brandmark" id="brandmark">দ</span><span><b id="brandName">দপ্তরী</b><small id="schoolName">মাদ্রাসা অফিস ম্যানেজমেন্ট</small></span></button>
+  <div class="topright"><span class="connection"><i></i><span id="connectionText">লোকাল ডেটাবেজ</span></span><button class="topbtn" id="backupTop" title="ব্যাকআপ">⇧</button><button class="topbtn hamburger" id="menuBtn">☰</button></div>
+</header>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <div class="navcaption">প্রধান মেনু</div><div id="mainNav"></div>
+  <div class="navcaption">সিস্টেম</div>
+  <button class="navlink" data-view="reports"><span>▥</span> রিপোর্ট ও প্রিন্ট</button>
+  <button class="navlink" data-view="customize"><span>⚙</span> সেটিংস ও কাস্টমাইজ</button>
+  <button class="navlink" data-view="backup"><span>▣</span> ব্যাকআপ ও ক্লাউড</button>
+  <div class="sidebarfoot">DAFTARI <span>VERSION 1.0.0</span></div>
+</aside>
+<main id="main">
+<section class="view active" id="dashboard">
+  <div class="welcome"><div><div class="kicker">MADRASAH MANAGEMENT SYSTEM</div><h1>অফিস ড্যাশবোর্ড</h1><p>প্রতিষ্ঠানের সামগ্রিক চিত্র, এক নজরে।</p></div><div class="datebox"><b id="todayDate">—</b><small>আজকের তারিখ</small></div></div>
+  <div class="statgrid" id="stats"></div>
+  <div class="dashgrid">
+    <article class="card"><div class="cardhead"><h2>দ্রুত কাজ</h2><small>QUICK ACCESS</small></div><div class="quickgrid" id="quick"></div></article>
+    <article class="card"><div class="cardhead"><h2>অফিসের সারসংক্ষেপ</h2><small>OVERVIEW</small></div><div id="overview"></div></article>
+  </div>
+  <div class="dashgrid">
+    <article class="card"><div class="cardhead"><h2>ভর্তি ও কাগজপত্র</h2><small>ADMISSION TRACKER</small></div><div id="admissionSummary"></div></article>
+    <article class="card"><div class="cardhead"><h2>সাম্প্রতিক রেকর্ড</h2><small>RECENT ACTIVITY</small></div><div id="recent"></div></article>
+  </div>
+</section>
+<section class="view" id="module">
+  <div class="pagehead"><div><div class="kicker" id="moduleKicker">MANAGEMENT</div><h1 id="moduleTitle">শিক্ষার্থী</h1><p id="moduleDesc"></p></div><button class="btn primary" id="newRecord">＋ নতুন রেকর্ড</button></div>
+  <div class="toolbar"><input id="search" type="search" placeholder="নাম, আইডি, শ্রেণি বা তথ্য খুঁজুন"><select id="filterClass" class="filter"><option value="">সব শ্রেণি</option></select><button class="btn soft" id="csvBtn">CSV</button><button class="btn soft" id="printBtn">প্রিন্ট</button></div>
+  <div class="tablebox"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table><div class="empty" id="empty" hidden>কোনো রেকর্ড পাওয়া যায়নি। নতুন রেকর্ড যোগ করুন।</div></div>
+  <div class="tablefoot" id="tableFoot"></div>
+</section>
+<section class="view" id="reports">
+  <div class="pagehead"><div><div class="kicker">MANAGEMENT INTELLIGENCE</div><h1>রিপোর্ট ও প্রিন্ট</h1><p>পরিচালক ও চেয়ারম্যানের জন্য প্রতিষ্ঠানের সার্বিক চিত্র।</p></div><button class="btn primary" onclick="window.print()">⎙ রিপোর্ট প্রিন্ট</button></div>
+  <div class="statgrid" id="reportStats"></div>
+  <div class="reportgrid">
+    <article class="card"><h2>শ্রেণিভিত্তিক শিক্ষার্থী</h2><div id="classReport"></div></article>
+    <article class="card"><h2>আর্থিক সারসংক্ষেপ</h2><div id="financeReport"></div></article>
+    <article class="card"><h2>ভর্তি কাগজপত্রের অবস্থা</h2><div id="docReport"></div></article>
+    <article class="card"><h2>উপস্থিতির সারসংক্ষেপ</h2><div id="attendanceReport"></div></article>
+  </div>
+</section>
+<section class="view" id="customize">
+ <div class="pagehead"><div><div class="kicker">PERSONALIZATION</div><h1>সেটিংস ও কাস্টমাইজেশন</h1><p>প্রতিষ্ঠানের পরিচয় এবং প্রয়োজনমতো ব্যবস্থাপনা সাজান।</p></div></div>
+ <div class="settingsgrid">
+  <article class="card"><h2>প্রতিষ্ঠানের পরিচিতি</h2><label>প্রতিষ্ঠানের নাম<input id="cfgSchool" placeholder="মাদ্রাসার নাম"></label><label>অ্যাপের নাম<input id="cfgApp" value="দপ্তরী"></label><label>লোগোর অক্ষর<input id="cfgLogo" maxlength="3" value="দ"></label><label>প্রধান রং<input id="cfgColor" type="color" value="#102f2b"></label><button class="btn primary" id="saveIdentity">পরিবর্তন সংরক্ষণ</button></article>
+  <article class="card"><h2>শ্রেণি/জামাত</h2><p class="help">এক লাইনে একটি করে শ্রেণির নাম লিখুন।</p><textarea id="cfgClasses" rows="10"></textarea><button class="btn primary" id="saveClasses">শ্রেণি সংরক্ষণ</button></article>
+  <article class="card"><h2>নিজস্ব তথ্যের ঘর</h2><p class="help">যে মডিউলে নতুন তথ্য রাখতে চান, সেটি নির্বাচন করুন।</p><label>মডিউল<select id="customMod"></select></label><label>ফিল্ডের নাম<input id="customName" placeholder="যেমন: জন্মনিবন্ধন নম্বর"></label><label>তথ্যের ধরন<select id="customType"><option value="text">লেখা</option><option value="number">সংখ্যা</option><option value="date">তারিখ</option><option value="textarea">বিস্তারিত লেখা</option></select></label><button class="btn primary" id="addCustom">＋ ফিল্ড যোগ করুন</button><div id="customList" class="taglist"></div></article>
+  <article class="card"><h2>প্রতিষ্ঠানের কাঠামো</h2><label>শিক্ষাবর্ষ<input id="cfgYear" placeholder="২০২৬"></label><label>মুদ্রা<select id="cfgCurrency"><option value="৳">বাংলাদেশি টাকা (৳)</option></select></label><label>ডিফল্ট শিক্ষার্থীর অবস্থা<select id="cfgStudentStatus"><option>অধ্যয়নরত</option><option>সাময়িক বিরতি</option><option>স্থানান্তরিত</option><option>প্রাক্তন</option></select></label><button class="btn primary" id="saveStructure">সংরক্ষণ</button></article>
+ </div>
+</section>
+<section class="view" id="backup">
+ <div class="pagehead"><div><div class="kicker">YOUR DATA, YOUR CONTROL</div><h1>ব্যাকআপ ও ক্লাউড</h1><p>লোকাল তথ্য অক্ষত রেখে অনলাইন ব্যাকআপ নিন।</p></div></div>
+ <div class="backupgrid">
+  <article class="card"><div class="featureicon">⇩</div><h2>ফোনে ব্যাকআপ</h2><p>সব রেকর্ড ও সেটিংস একটি JSON ফাইলে ডাউনলোড হবে।</p><button class="btn primary" id="localBackup">সম্পূর্ণ ব্যাকআপ ডাউনলোড</button></article>
+  <article class="card"><div class="featureicon">⇧</div><h2>ব্যাকআপ ফিরিয়ে আনুন</h2><p>আগের দপ্তরী ব্যাকআপ ফাইল নির্বাচন করুন। বর্তমান ডেটা প্রতিস্থাপিত হবে।</p><input type="file" id="restoreInput" accept=".json,application/json"><button class="btn danger" id="restoreBtn">পুনরুদ্ধার করুন</button></article>
+  <article class="card cloudcard"><div class="featureicon">☁</div><h2>ঐচ্ছিক ক্লাউড ব্যাকআপ</h2><p>Supabase একবার কনফিগার করলে ইমেইল দিয়ে লগইন করে ব্যাকআপ আপলোড বা অন্য ফোনে ফিরিয়ে আনতে পারবেন।</p><label>Supabase Project URL<input id="sbUrl" placeholder="https://your-project.supabase.co"></label><label>Publishable / anon key<input id="sbKey" placeholder="sb_publishable_... বা anon key"></label><button class="btn soft" id="saveCloud">কনফিগারেশন সংরক্ষণ</button><hr><label>অ্যাকাউন্ট ইমেইল<input id="sbEmail" type="email" placeholder="আপনার ইমেইল"></label><label>পাসওয়ার্ড<input id="sbPassword" type="password" placeholder="Supabase অ্যাকাউন্ট পাসওয়ার্ড"></label><div class="btnrow"><button class="btn primary" id="cloudLogin">লগইন</button><button class="btn soft" id="cloudLogout">লগআউট</button></div><div id="cloudStatus" class="cloudstatus">ক্লাউড এখনো সংযুক্ত নয়।</div><div class="btnrow"><button class="btn primary" id="cloudUpload">☁ অনলাইন ব্যাকআপ</button><button class="btn soft" id="cloudRestore">↓ ক্লাউড থেকে ফিরিয়ে আনুন</button></div></article>
+  <article class="card"><h2>ডেটার সারাংশ</h2><div id="backupStats"></div><hr><h3>গুরুত্বপূর্ণ কথা</h3><ul class="help"><li>নিয়মিত ফোনে ব্যাকআপ ডাউনলোড করুন।</li><li>অ্যাপ আপডেটের জন্য আনইনস্টল করতে হবে না।</li><li>ক্লাউড ব্যাকআপ ব্যবহার করতে একবার Supabase সেটআপ করতে হবে।</li><li>একই অ্যাকাউন্টে লগইন করে অন্য ফোনেও ব্যাকআপ ফিরিয়ে আনা যাবে।</li></ul></article>
+ </div>
+</section>
+</main>
+</div>
+<div class="modalshade" id="modalShade"><form class="modal" id="entryForm"><div class="modalhead"><div><div class="kicker">RECORD ENTRY</div><h2 id="formHeading">নতুন রেকর্ড</h2></div><button type="button" class="xbtn" id="closeModal">✕</button></div><div id="formGrid" class="formgrid"></div><div class="modalfoot"><button type="button" class="btn soft" id="cancelModal">বাতিল</button><button type="submit" class="btn primary">সংরক্ষণ করুন</button></div></form></div>
+<div id="toast" class="toast"></div>
+<script src="./app.js"></script>
+</body></html>
