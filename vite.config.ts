@@ -12,13 +12,19 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
+        includeAssets: [
+          'favicon.png',
+          'apple-touch-icon.png',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+          'assets/aistudio/app-icon_2e0c2679.png',
+        ],
         manifest: {
           id: '/',
-          name: 'আন নাহদা মাদ্রাসা ম্যানেজমেন্ট সিস্টেম',
+          name: 'আন নাহদা মাদ্রাসা',
           short_name: 'আন নাহদা',
-          description: 'আন নাহদা গ্লোবাল মডেল মাদ্রাসার সম্পূর্ণ অনলাইন ব্যবস্থাপনা সিস্টেম।',
-          theme_color: '#065F46',
+          description: 'আন নাহদা মাদ্রাসা — অনলাইন ব্যবস্থাপনা সিস্টেম।',
+          theme_color: '#0B2D42',
           background_color: '#F8FAFC',
           display: 'standalone',
           start_url: '/',
@@ -82,8 +88,8 @@ export default defineConfig(() => {
           type: 'module',
         },
       }),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." still resolve in production builds. Do not remove.
+      // Copies src/assets into dist/ so root-relative URLs still resolve
+      // in production builds. Do not remove.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',

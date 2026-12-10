@@ -1,0 +1,10 @@
+project_id = "jadiywmeimhsdthhsion"
+
+[functions.manage-teacher]
+verify_jwt = false
+
+[functions.bootstrap-admin]
+verify_jwt = false
+
+[functions.backup-restore]
+verify_jwt = false
